@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeMind</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-landing: linear-gradient(135deg, #fdf8f5 0%, #f4eae1 100%);
+            --bg-app: #fbf9f6;
+            --bg-card: #ffffff;
+            --text-main: #3c3431;      
+            --text-muted: #8c827e;
+            --primary: #d4a373;         
+            --primary-hover: #b58253;
+            --accent-green: #708d81;   
+            --accent-pink: #f4acb7;    
+            --border: #f0e6df;
+            --shadow-soft: 0 10px 30px rgba(140, 130, 126, 0.08);
+            --shadow-sm: 0 4px 12px rgba(140, 130, 126, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Coração Verde e Simples */
+        .green-heart {
+            color: var(--accent-green);
+            font-weight: bold;
+            display: inline-block;
+            margin-left: 4px;
+        }
+
+        /* =========================================
+           TELA DE ENTRADA
+           ========================================= */
+        #landing-page {
+            min-height: 100vh;
+            background: var(--bg-landing);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ambient-glow, .ambient-glow-2 {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 0;
+        }
+        .ambient-glow {
+            width: 400px; height: 400px; background: var(--accent-pink);
+            filter: blur(120px); opacity: 0.3; top: -10%; right: -5%;
+        }
+        .ambient-glow-2 {
+            width: 500px; height: 500px; background: var(--accent-green);
+            filter: blur(150px); opacity: 0.2; bottom: -10%; left: -10%;
+        }
+
+        .landing-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            max-width: 580px;
+            width: 100%;
+            padding: 3.5rem 2.5rem;
+            border-radius: 32px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            text-align: center;
+            z-index: 1;
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .logo-area {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            background: #ffffff;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo-area svg { width: 32px; height: 32px; }
+
+        .landing-card h1 {
+            font-size: 2.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem; letter-spacing: -0.5px;
+        }
+
+        .landing-card p {
+            color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; margin-bottom: 2.5rem;
+        }
+
+        .landing-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        @media (min-width: 480px) {
+            .landing-buttons {
+                flex-direction: row;
+            }
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 1.1rem 2.2rem; border-radius: 30px; font-size: 1.05rem; font-weight: 600;
+            cursor: pointer; border: none; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); width: 100%;
+        }
+
+        .btn-primary { background-color: var(--accent-green); color: white; box-shadow: 0 8px 20px rgba(112, 141, 129, 0.3); }
+        .btn-primary:hover { background-color: #5b756b; transform: translateY(-2px); box-shadow: 0 12px 24px rgba(112, 141, 129, 0.4); }
+
+        .btn-secondary { background-color: #ffffff; color: var(--text-main); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+        .btn-secondary:hover { background-color: #fdf8f5; transform: translateY(-2px); box-shadow: 0 8px 16px rgba(140, 130, 126, 0.1); }
+
+        /* =========================================
+           AMBIENTE INTERNO
+           ========================================= */
+        #app-container { display: none; opacity: 0; transition: opacity 0.5s ease; }
+        .app-layout { display: flex; min-height: 100vh; }
+
+        aside {
+            width: 280px; background-color: #ffffff; border-right: 1px solid var(--border);
+            padding: 2.5rem 1.5rem; display: flex; flex-direction: column; position: fixed; height: 100vh; overflow-y: auto;
+        }
+
+        .aside-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 3rem; }
+        .aside-brand h2 { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+
+        nav ul { list-style: none; }
+        nav li {
+            padding: 0.9rem 1.2rem; margin-bottom: 0.6rem; cursor: pointer; border-radius: 16px;
+            transition: all 0.2s ease; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 12px;
+        }
+
+        nav li:hover, nav li.active { background-color: #fcf6f0; color: var(--primary); }
+
+        .btn-logout { margin-top: auto; background: #fff0f0; color: #c94c4c; font-size: 0.95rem; }
+        .btn-logout:hover { background: #ffe5e5; }
+
+        main { margin-left: 280px; flex-grow: 1; padding: 4rem; max-width: 1100px; }
+
+        .view-section { display: none; animation: fadeIn 0.4s ease; }
+        .view-section.active { display: block; }
+
+        .section-header { margin-bottom: 2.5rem; }
+        .section-header h2 { font-size: 2rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem; }
+        .section-header p { color: var(--text-muted); font-size: 1.05rem; }
+
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 2.5rem; box-shadow: var(--shadow-sm); }
+
+        /* Form Customization */
+        .flash-container { max-width: 650px; }
+        .form-group { margin-bottom: 2.5rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 1.25rem; color: var(--text-main); line-height: 1.5; }
+        .slider-container { display: flex; align-items: center; gap: 1.5rem; color: var(--text-muted); font-size: 0.95rem; }
+        
+        .select-organic {
+            width: 100%; padding: 1rem 1.2rem; border-radius: 16px; border: 1px solid var(--border);
+            background: #fdf8f5; color: var(--text-main); font-size: 1rem; outline: none; cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+        .select-organic:focus { border-color: var(--accent-green); }
+
+        input[type="range"] { flex-grow: 1; accent-color: var(--accent-green); height: 6px; border-radius: 10px; background: #f0e6df; outline: none; }
+        .badge-value { background: #fdf8f5; color: var(--primary); padding: 0.5rem 1.2rem; border-radius: 30px; font-weight: 700; min-width: 55px; text-align: center; border: 1px solid var(--border); }
+
+        /* Dashboards & Grids */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+        .metric-box { text-align: center; padding: 1.5rem; border-radius: 24px; position: relative; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--border); background: var(--bg-card); box-shadow: var(--shadow-sm);}
+        .metric-box h3 { font-size: 1rem; font-weight: 600; color: var(--text-muted); line-height: 1.4; }
+        .metric-box .value { font-size: 3rem; font-weight: 700; color: var(--accent-green); margin-top: 0.5rem; }
+
+        /* Área de Médias por Setor */
+        .role-section-title { font-size: 1.4rem; font-weight: 700; color: var(--text-main); margin: 3rem 0 1.5rem 0; border-top: 1px solid var(--border); padding-top: 2rem;}
+        .roles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        .role-card { background: #faf6f0; border-radius: 20px; padding: 1.5rem; border: 1px solid #f0e6df; }
+        .role-card h4 { display: flex; justify-content: space-between; align-items: center; color: var(--primary-hover); font-size: 1.1rem; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px dashed var(--primary); }
+        .role-card h4 span { font-size: 0.85rem; font-weight: 500; background: #fff; padding: 0.2rem 0.6rem; border-radius: 12px; color: var(--text-muted); }
+        .role-metric-item { display: flex; justify-content: space-between; margin-bottom: 0.6rem; font-size: 0.95rem; color: var(--text-main); }
+        .role-metric-item strong { color: var(--accent-green); }
+
+        /* Blockchain */
+        .blockchain-timeline { display: flex; flex-direction: column; gap: 1.2rem; }
+        .block-card { background: #fdfcfb; border-left: 4px solid var(--primary); border-radius: 16px; padding: 1.5rem; }
+        .block-card h4 { color: var(--primary); font-size: 1rem; margin-bottom: 0.5rem; }
+        .hash-text { font-family: monospace; font-size: 0.85rem; color: var(--text-muted); background: #f4eae1; padding: 4px 8px; border-radius: 6px; word-break: break-all; display: inline-block; margin-top: 0.25rem;}
+
+        .alert-box { background-color: #f0f7f4; border: 1px solid var(--accent-green); color: #3b5249; padding: 1.2rem; border-radius: 16px; margin-bottom: 2rem; display: none; font-weight: 500; animation: fadeIn 0.3s ease; }
+        .anonymous-shield { background: #faf6f0; border: 1px dashed var(--primary); padding: 1.2rem; border-radius: 16px; margin-bottom: 2.5rem; display: flex; align-items: center; gap: 1rem; color: var(--primary-hover); font-size: 0.95rem; }
+
+        /* Ranking */
+        .ranking-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .ranking-table th, .ranking-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+        .ranking-table th { font-weight: 600; color: var(--text-muted); }
+        .ranking-table tr.user-row { background-color: #fdf8f5; font-weight: 600; color: var(--primary-hover); border-left: 4px solid var(--primary); }
+        
+        /* Renderização Circular do Selo */
+        .seal-image-container {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 1.5rem auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid #708d81;
+            box-shadow: 0 8px 20px rgba(112, 141, 129, 0.2);
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .seal-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .seal-badge-active {
+            text-align: center; padding: 2.5rem 1.5rem; border-radius: 24px;
+            background: linear-gradient(135deg, #f3f7f5 0%, #e8f0eb 100%);
+            border: 2px solid var(--accent-green); box-shadow: 0 10px 25px rgba(112, 141, 129, 0.15);
+        }
+        .seal-badge-active h3 { color: #4f6b5f; font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .seal-badge-active p { color: var(--text-main); font-size: 0.95rem; line-height: 1.6; }
+        
+        .seal-badge-inactive { text-align: center; padding: 2.5rem 1.5rem; border-radius: 24px; background: #faf8f6; border: 2px dashed #dcd1c4; }
+        .seal-badge-inactive .seal-image-container { border-color: #dcd1c4; filter: grayscale(100%); opacity: 0.5; box-shadow: none; }
+        .seal-badge-inactive h3 { color: var(--text-muted); font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .seal-badge-inactive p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE ENTRADA -->
+    <div id="landing-page">
+        <div class="ambient-glow"></div>
+        <div class="ambient-glow-2"></div>
+
+        <div class="landing-card">
+            <div class="logo-area">
+                <svg viewBox="0 0 24 24" stroke="var(--accent-green)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+            </div>
+            <h1>SafeMind</h1>
+            <p>Um ecossistema seguro e transparente para cultivar a segurança psicológica e o bem-estar organizacional de forma autêntica.</p>
+            
+            <div class="landing-buttons">
+                <button class="btn btn-primary" onclick="enterApp('employee')">
+                    Sou Funcionário
+                </button>
+                <button class="btn btn-secondary" onclick="enterApp('employer')">
+                    Área da Empresa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SISTEMA INTERNO -->
+    <div id="app-container">
+        <div class="app-layout">
+            
+            <aside>
+                <div class="aside-brand">
+                    <svg width="24" height="24" viewBox="0 0 24 24" stroke="var(--accent-green)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <h2>SafeMind <span class="green-heart">♥</span></h2>
+                </div>
+                <nav>
+                    <ul>
+                        <li id="nav-flash" class="active" onclick="switchView('flash-view', this)">Feedback</li>
+                        <li id="nav-dash" onclick="switchView('dashboard-view', this)">Painel Real ESG</li>
+                        <li id="nav-block" onclick="switchView('blockchain-view', this)">Registro de Confiança</li>
+                        <li id="nav-selo" onclick="switchView('selo-view', this)">Selo e Competitividade</li>
+                    </ul>
+                </nav>
+                <button class="btn btn-logout" onclick="exitApp()">Sair do Sistema</button>
+            </aside>
+
+            <main>
+                <div id="alertSuccess" class="alert-box">Obrigado por seu feedback legítimo <span class="green-heart">♥</span>. Suas respostas foram integradas ao bloco de governança anonimamente.</div>
+
+                <!-- FEEDBACK (FUNCIONÁRIO) -->
+                <section id="flash-view" class="view-section active">
+                    <div class="section-header">
+                        <h2>Olá! Como está seu ambiente hoje?</h2>
+                        <p>Suas respostas constroem uma empresa mais justa e transparente.</p>
+                    </div>
+
+                    <div class="card flash-container">
+                        <div class="anonymous-shield">
+                            Sua privacidade é sagrada: Nenhuma métrica pessoal ou endereço de rede fica salvo. Somente a sua percepção pura entra na rede corporativa.
+                        </div>
+
+                        <form id="flashForm" onsubmit="submitFlash(event)">
+                            <div class="form-group">
+                                <label>Área de Atuação:</label>
+                                <select id="userRole" class="select-organic" required>
+                                    <option value="" disabled selected>Selecione sua área atual...</option>
+                                    <option value="Administração">Administração</option>
+                                    <option value="Comercial">Comercial</option>
+                                    <option value="Engenharia">Engenharia</option>
+                                    <option value="Logística">Logística</option>
+                                    <option value="Manutenção">Manutenção</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Operações / Produção">Operações / Produção</option>
+                                    <option value="Qualidade">Qualidade</option>
+                                    <option value="Recursos Humanos">Recursos Humanos</option>
+                                    <option value="Tecnologia da Informação">Tecnologia da Informação (TI)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>1.Você sente liberdade para errar tentando acertar ou fazer questionamentos honestos?</label>
+                                <div class="slider-container">
+                                    <span>Inseguro</span>
+                                    <input type="range" id="q1" min="1" max="10" value="5" oninput="updateBadge('b1', this.value)">
+                                    <span>Totalmente Seguro</span>
+                                    <span class="badge-value" id="b1">5</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>2.Como está o acolhimento e a parceria mútua no seu setor hoje?</label>
+                                <div class="slider-container">
+                                    <span>Distante</span>
+                                    <input type="range" id="q2" min="1" max="10" value="5" oninput="updateBadge('b2', this.value)">
+                                    <span>Muito Unido</span>
+                                    <span class="badge-value" id="b2">5</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>3.Nível de Estresse e Sobrecarga Mental:</label>
+                                <div class="slider-container">
+                                    <span>Leve</span>
+                                    <input type="range" id="q3" min="1" max="10" value="5" oninput="updateBadge('b3', this.value)">
+                                    <span>Muito Intenso</span>
+                                    <span class="badge-value" id="b3">5</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>4.Você presenciou ou foi instruído a ignorar algum procedimento de segurança ou padrão ético para priorizar a produção?</label>
+                                <div class="slider-container">
+                                    <span>Sim (Ruim)</span>
+                                    <input type="range" id="q4" min="1" max="10" value="5" oninput="updateBadge('b4', this.value)">
+                                    <span>Nunca (Excelente)</span>
+                                    <span class="badge-value" id="b4">5</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>5.Você sente que suas contribuições e sua presença foram valorizadas pela sua liderança imediata esta semana?</label>
+                                <div class="slider-container">
+                                    <span>Nada Valorizado</span>
+                                    <input type="range" id="q5" min="1" max="10" value="5" oninput="updateBadge('b5', this.value)">
+                                    <span>Muito Valorizado</span>
+                                    <span class="badge-value" id="b5">5</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>6.Se você identificar uma situação de risco grave na sua área hoje, você se sente seguro para interromper o trabalho ou reportar o problem sem medo de retaliação?</label>
+                                <div class="slider-container">
+                                    <span>Inseguro (Medo)</span>
+                                    <input type="range" id="q6" min="1" max="10" value="5" oninput="updateBadge('b6', this.value)">
+                                    <span>Totalmente Seguro</span>
+                                    <span class="badge-value" id="b6">5</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+                                Enviar resposta<span class="green-heart" style="color:white;">♥</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- PAINEL ESG (EMPRESA) -->
+                <section id="dashboard-view" class="view-section">
+                    <div class="section-header">
+                        <h2>Painel ESG - Transparência Humana <span class="green-heart">♥</span></h2>
+                        <p>Resultados extraídos diretamente dos envios, fornecendo uma visão geral e segmentada.</p>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="metric-box">
+                            <h3>Segurança Psicológica Geral</h3>
+                            <div class="value" id="dash-safety">--</div>
+                            <p style="font-size:0.85rem; color: var(--text-muted); margin-top: 0.5rem;" class="count-label">Aguardando dados...</p>
+                        </div>
+                        <div class="metric-box">
+                            <h3>Clima de Equipe Geral</h3>
+                            <div class="value" id="dash-climate">--</div>
+                            <p style="font-size:0.85rem; color: var(--text-muted); margin-top: 0.5rem;" class="count-label">Aguardando dados...</p>
+                        </div>
+                        <div class="metric-box">
+                            <h3>Estresse Coletivo Geral</h3>
+                            <div class="value" id="dash-stress">--</div>
+                            <p style="font-size:0.85rem; color: var(--text-muted); margin-top: 0.5rem;" class="count-label">Aguardando dados...</p>
+                        </div>
+                        <div class="metric-box">
+                            <h3>Padrão Ético Geral</h3>
+                            <div class="value" id="dash-ethics">--</div>
+                            <p style="font-size:0.85rem; color: var(--text-muted); margin-top: 0.5rem;" class="count-label">Aguardando dados...</p>
+                        </div>
+                        <div class="metric-box">
+                            <h3>Valorização pela Liderança</h3>
+                            <div class="value" id="dash-valued">--</div>
+                            <p style="font-size:0.85rem; color: var(--text-muted); margin-top: 0.5rem;" class="count-label">Aguardando dados...</p>
+                        </div>
+                        <div class="metric-box">
+                            <h3>Autonomia</h3>
+                            <div class="value" id="dash-stopwork">--</div>
+                            <p style="font-size:0.85rem; color: var(--text-muted); margin-top: 0.5rem;" class="count-label">Aguardando dados...</p>
+                        </div>
+                    </div>
+
+                    <h3 class="role-section-title">Média de Indicadores por Setor</h3>
+                    <div id="rolesContainer" class="roles-grid">
+                        <div style="color: var(--text-muted); font-size: 0.95rem;">
+                            Nenhum setor avaliado ainda. Os cartões de área aparecerão aqui conforme os formulários forem enviados.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AUDITORIA / BLOCKCHAIN -->
+                <section id="blockchain-view" class="view-section">
+                    <div class="section-header">
+                        <h2>Livro de Registro de Confiança</h2>
+                        <p>Cada formulário gera uma assinatura criptográfica. A identidade é ocultada, mas a função e o voto são preservados para auditoria.</p>
+                    </div>
+                    <div class="blockchain-timeline" id="blockchainLedger">
+                        <div class="card" style="text-align: center; color: var(--text-muted);" id="empty-ledger-msg">
+                            Nenhum registro inserido na rede blockchain até o momento.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SELO & COMPETITIVIDADE -->
+                <section id="selo-view" class="view-section">
+                    <div class="section-header">
+                        <h2>Selo de Integridade e Benchmark de Mercado <span class="green-heart">♥</span></h2>
+                        <p>Monitore a elegibilidade do selo de bem-estar corporativo da Artémis e acompanhe o posicionamento de sua média em relação aos concorrentes de forma ética.</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2.5rem; align-items: start;">
+                        <div id="sealContainer">
+                            <!-- Injetado via Javascript dinâmico -->
+                        </div>
+
+                        <div class="card">
+                            <h3 style="margin-bottom: 1rem; color: var(--text-main);">Ranking Setorial de Transparência</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5;">
+                                Acesso restrito apenas à média de bem-estar das outras instituições parceiras. Suas respostas individuais e identidade departamental não são compartilhadas com terceiros.
+                            </p>
+                            <table class="ranking-table">
+                                <thead>
+                                    <tr>
+                                        <th>Posição</th>
+                                        <th>Empresa</th>
+                                        <th>Média Geral</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rankingTableBody">
+                                    <!-- Injetado via Javascript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let mockVotes = [];
+        let currentRole = 'employee';
+
+        const competitorCompanies = [
+            { name: "Empresa Aurora", average: 9.2 },
+            { name: "Vanguard Logística", average: 8.7 },
+            { name: "Atlas Indústrias", average: 7.9 },
+            { name: "Fronteira Tech", average: 7.1 }
+        ];
+
+        // String URL-encoded segura para lidar com espaços no nome do arquivo anexado
+        const logoPath = "safemind.png";
+
+        // Fallback em SVG caso o arquivo não seja encontrado localmente pelo navegador
+        const svgFallback = `style="background: #e8f0eb;" onerror="this.onerror=null; this.parentElement.innerHTML='<svg viewBox=\\'0 0 24 24\\' width=\\'60\\' height=\\'60\\' stroke=\\'#708d81\\' stroke-width=\\'1.5\\' fill=\\'none\\'><path d=\\'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\\'></path><path d=\\'M12 8v8M9 12h6\\'></path></svg>'"`;
+
+        function enterApp(role) {
+            currentRole = role;
+            
+            const navFlash = document.getElementById('nav-flash');
+            const navDash = document.getElementById('nav-dash');
+            const navBlock = document.getElementById('nav-block');
+            const navSelo = document.getElementById('nav-selo');
+
+            if (role === 'employee') {
+                navFlash.style.display = 'flex';
+                navSelo.style.display = 'flex';
+                navDash.style.display = 'none';
+                navBlock.style.display = 'none';
+                switchView('flash-view', navFlash);
+            } else if (role === 'employer') {
+                navFlash.style.display = 'none';
+                navDash.style.display = 'flex';
+                navBlock.style.display = 'flex';
+                navSelo.style.display = 'flex';
+                switchView('dashboard-view', navDash);
+            }
+
+            document.getElementById('landing-page').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('landing-page').style.display = 'none';
+                const app = document.getElementById('app-container');
+                app.style.display = 'block';
+                setTimeout(() => app.style.opacity = '1', 50);
+            }, 400);
+        }
+
+        function exitApp() {
+            document.getElementById('app-container').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('app-container').style.display = 'none';
+                const landing = document.getElementById('landing-page');
+                landing.style.display = 'flex';
+                setTimeout(() => landing.style.opacity = '1', 50);
+            }, 400);
+        }
+
+        function switchView(viewId, element) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('nav li').forEach(li => li.classList.remove('active'));
+            
+            document.getElementById(viewId).classList.add('active');
+            if(element) element.classList.add('active');
+            
+            if(viewId === 'dashboard-view' || viewId === 'selo-view') calculateMetrics();
+            if(viewId === 'blockchain-view') renderBlockchain();
+        }
+
+        function updateBadge(id, val) {
+            document.getElementById(id).innerText = val;
+        }
+
+        function submitFlash(event) {
+            event.preventDefault();
+            
+            const role = document.getElementById('userRole').value;
+            const q1 = parseInt(document.getElementById('q1').value);
+            const q2 = parseInt(document.getElementById('q2').value);
+            const q3 = parseInt(document.getElementById('q3').value);
+            const q4 = parseInt(document.getElementById('q4').value);
+            const q5 = parseInt(document.getElementById('q5').value);
+            const q6 = parseInt(document.getElementById('q6').value);
+
+            const randomHash = "0000" + Array.from({length: 24}, () => Math.floor(Math.random() * 16).toString(16)).join('');
+            const nextId = mockVotes.length > 0 ? mockVotes[0].id + 1 : 1;
+
+            const newBlock = {
+                id: nextId, role: role, safety: q1, climate: q2, stress: q3, ethics: q4, valued: q5, stopWork: q6,
+                timestamp: new Date().toLocaleTimeString('pt-BR'), hash: randomHash
+            };
+
+            mockVotes.unshift(newBlock);
+
+            const alert = document.getElementById('alertSuccess');
+            alert.style.display = 'block';
+            setTimeout(() => alert.style.display = 'none', 4000);
+
+            document.getElementById('flashForm').reset();
+            for(let i=1; i<=6; i++) { updateBadge('b'+i, 5); }
+        }
+
+        function calculateMetrics() {
+            const safetyEl = document.getElementById('dash-safety');
+            const climateEl = document.getElementById('dash-climate');
+            const stressEl = document.getElementById('dash-stress');
+            const ethicsEl = document.getElementById('dash-ethics');
+            const valuedEl = document.getElementById('dash-valued');
+            const stopWorkEl = document.getElementById('dash-stopwork');
+            const labels = document.querySelectorAll('.count-label');
+            const rolesContainer = document.getElementById('rolesContainer');
+
+            if (mockVotes.length === 0) {
+                if(safetyEl) {
+                    safetyEl.innerText = "--"; climateEl.innerText = "--"; stressEl.innerText = "--";
+                    ethicsEl.innerText = "--"; valuedEl.innerText = "--"; stopWorkEl.innerText = "--";
+                    labels.forEach(lbl => lbl.innerText = "Nenhum feedback registrado");
+                    rolesContainer.innerHTML = '<div style="color: var(--text-muted); font-size: 0.95rem;">Nenhum setor avaliado ainda. Os cartões de área aparecerão aqui conforme os formulários forem enviados.</div>';
+                }
+                renderSeal(0);
+                renderRanking(0);
+                return;
+            }
+
+            let tSafety = 0, tClimate = 0, tStress = 0, tEthics = 0, tValued = 0, tStopWork = 0;
+            const roleStats = {};
+
+            mockVotes.forEach(vote => {
+                tSafety += vote.safety; tClimate += vote.climate; tStress += vote.stress;
+                tEthics += vote.ethics; tValued += vote.valued; tStopWork += vote.stopWork;
+
+                if (!roleStats[vote.role]) {
+                    roleStats[vote.role] = { count: 0, safety: 0, climate: 0, stress: 0, ethics: 0, valued: 0, stopWork: 0 };
+                }
+                roleStats[vote.role].count++;
+                roleStats[vote.role].safety += vote.safety;
+                roleStats[vote.role].climate += vote.climate;
+                roleStats[vote.role].stress += vote.stress;
+                roleStats[vote.role].ethics += vote.ethics;
+                roleStats[vote.role].valued += vote.valued;
+                roleStats[vote.role].stopWork += vote.stopWork;
+            });
+
+            const total = mockVotes.length;
+            const textoAmostra = `Baseado em ${total} ${total === 1 ? 'resposta' : 'respostas'}`;
+
+            if(safetyEl) {
+                safetyEl.innerText = (tSafety / total).toFixed(1);
+                climateEl.innerText = (tClimate / total).toFixed(1);
+                stressEl.innerText = (tStress / total).toFixed(1);
+                ethicsEl.innerText = (tEthics / total).toFixed(1);
+                valuedEl.innerText = (tValued / total).toFixed(1);
+                stopWorkEl.innerText = (tStopWork / total).toFixed(1);
+                labels.forEach(lbl => lbl.innerText = textoAmostra);
+
+                rolesContainer.innerHTML = "";
+                Object.keys(roleStats).sort().forEach(r => {
+                    const stats = roleStats[r];
+                    const c = stats.count;
+                    const card = document.createElement('div');
+                    card.className = 'role-card';
+                    card.innerHTML = `
+                        <h4>${r} <span>${c} ${c === 1 ? 'voto' : 'votos'}</span></h4>
+                        <div class="role-metric-item">Segurança Psicológica: <strong>${(stats.safety / c).toFixed(1)}</strong></div>
+                        <div class="role-metric-item">Clima da Equipe: <strong>${(stats.climate / c).toFixed(1)}</strong></div>
+                        <div class="role-metric-item">Nível de Estresse: <strong>${(stats.stress / c).toFixed(1)}</strong></div>
+                        <div class="role-metric-item">Adesão Ética vs Prod.: <strong>${(stats.ethics / c).toFixed(1)}</strong></div>
+                        <div class="role-metric-item">Valorização Liderança: <strong>${(stats.valued / c).toFixed(1)}</strong></div>
+                        <div class="role-metric-item">Autonomia (Stop Work): <strong>${(stats.stopWork / c).toFixed(1)}</strong></div>
+                    `;
+                    rolesContainer.appendChild(card);
+                });
+            }
+
+            const overallWellnessScore = (tSafety + tClimate + (total * 11 - tStress) + tEthics + tValued + tStopWork) / (total * 6);
+            renderSeal(overallWellnessScore);
+            renderRanking(overallWellnessScore);
+        }
+
+        function renderSeal(score) {
+            const container = document.getElementById('sealContainer');
+            if (score > 8.0) {
+                container.innerHTML = `
+                    <div class="seal-badge-active">
+                        <div class="seal-image-container">
+                            <img class="seal-img" src="${logoPath}" ${svgFallback} alt="Selo Artémis">
+                        </div>
+                        <h3>Selo Artémis de Bem-Estar <span class="green-heart">♥</span></h3>
+                        <p style="margin-bottom: 1rem; font-weight: 500; color: var(--accent-green);">Status: Certificado Ativo</p>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                            Parabéns! Esta instituição mantém um índice de integridade psicossocial e saúde acima do padrão de excelência (8.0).
+                        </p>
+                        <div style="background: #ffffff; padding: 0.8rem; border-radius: 12px; border: 1px solid var(--border);">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); display: block;">MÉDIA GERAL ATUAL</span>
+                            <strong style="font-size: 2rem; color: var(--accent-green);">${score.toFixed(1)}</strong>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="seal-badge-inactive">
+                        <div class="seal-image-container">
+                            <img class="seal-img" src="${logoPath}" ${svgFallback} alt="Selo Artémis Pendente">
+                        </div>
+                        <h3>Selo Artémis Pendente</h3>
+                        <p style="margin-bottom: 1rem; font-weight: 500; color: var(--text-muted);">Status: Inelegível temporariamente</p>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                            Para conquistar o Selo Artémis, a média geral do ecossistema deve atingir ou superar a pontuação de 8.0.
+                        </p>
+                        <div style="background: #ffffff; padding: 0.8rem; border-radius: 12px; border: 1px dashed var(--border);">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); display: block;">MÉDIA GERAL ATUAL</span>
+                            <strong style="font-size: 2rem; color: var(--text-muted);">${score > 0 ? score.toFixed(1) : '--'}</strong>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderRanking(userScore) {
+            const tbody = document.getElementById('rankingTableBody');
+            tbody.innerHTML = "";
+
+            const rankingList = [...competitorCompanies];
+            rankingList.push({
+                name: "Sua Empresa (SafeMind Corp) <span class='green-heart'>♥</span>",
+                average: userScore > 0 ? parseFloat(userScore.toFixed(1)) : 0.0,
+                isUser: true
+            });
+
+            rankingList.sort((a, b) => b.average - a.average);
+
+            rankingList.forEach((company, index) => {
+                const tr = document.createElement('tr');
+                if (company.isUser) tr.className = "user-row";
+                tr.innerHTML = `
+                    <td>${index + 1}º</td>
+                    <td>${company.name}</td>
+                    <td>${company.average > 0 ? company.average.toFixed(1) : '--'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderBlockchain() {
+            const container = document.getElementById('blockchainLedger');
+            container.innerHTML = "";
+
+            if (mockVotes.length === 0) {
+                container.innerHTML = `
+                    <div class="card" style="text-align: center; color: var(--text-muted);">
+                        Nenhum registro inserido na rede blockchain até o momento.
+                    </div>`;
+                return;
+            }
+
+            mockVotes.forEach(block => {
+                const blockDiv = document.createElement('div');
+                blockDiv.className = "block-card";
+                blockDiv.innerHTML = `
+                    <h4>REGISTRO AMBIENTAL CRIPTOGRAFADO (BLOCO #${block.id})</h4>
+                    <p style="margin-bottom: 6px; font-size: 0.9rem;"><strong>Horário:</strong> ${block.timestamp} | <strong>Setor:</strong> ${block.role}</p>
+                    <p style="margin-bottom: 6px; font-size: 0.9rem; line-height: 1.5;"><strong>Votação (ID Oculto):</strong><br> [Segurança: ${block.safety} | Clima: ${block.climate} | Estresse: ${block.stress} | Ética: ${block.ethics} | Valorização: ${block.valued} | Autonomia: ${block.stopWork}]</p>
+                    <p style="font-size: 0.9rem;"><strong>Assinatura Única (Hash):</strong> <br><span class="hash-text">${block.hash}</span></p>
+                `;
+                container.appendChild(blockDiv);
+            });
+        }
+    </script>
+</body>
+</html>
